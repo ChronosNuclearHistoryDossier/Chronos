@@ -100,6 +100,12 @@ const dossierImages = [
 const cards=document.getElementById("cards"),search=document.getElementById("search"),filters=document.getElementById("filters"),count=document.getElementById("count"),empty=document.getElementById("noResults"),languageToggle=document.getElementById("languageToggle");
 let active="Tutti",language="it";
 const catalog=()=>language==="en"?englishDossiers:dossiers;
+function renderHeroGallery(){
+  const gallery=document.getElementById("heroGallery");
+  if(!gallery)return;
+  const items=dossierImages.map((image,index)=>`<button class="hero-gallery-card" type="button" data-dossier="${index}" aria-label="${language==="en"?"Open dossier":"Apri dossier"}: ${catalog()[index].title}"><img src="${image.src}" alt="${image.alt}" loading="eager"><span>${catalog()[index].title}</span></button>`).join("");
+  gallery.innerHTML=`<div class="hero-gallery-track">${items}${items}</div>`;
+}
 function render(){
   const currentCatalog=catalog();
   const currentCategory=language==="en"?({"Tutti":"All","Nucleare":"Nuclear","Industriale e chimico":"Industrial & chemical","Ambientale":"Environmental"}[active]||active):active;
@@ -118,6 +124,7 @@ function openImage(image){
   const viewer=document.getElementById("imageViewer");
   document.getElementById("imageViewerImage").src=image.src;document.getElementById("imageViewerImage").alt=image.alt;document.getElementById("imageViewerCredit").textContent=image.credit;viewer.showModal();
 }
+document.getElementById("heroGallery").addEventListener("click",e=>{const button=e.target.closest("[data-dossier]");if(button)openDossier(Number(button.dataset.dossier))});
 cards.addEventListener("click",e=>{const c=e.target.closest(".card");if(c)openDossier(Number(c.dataset.id))});
 cards.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".card")){e.preventDefault();openDossier(Number(e.target.dataset.id))}});
 search.addEventListener("input",render);
@@ -135,12 +142,13 @@ const translations={
 function applyLanguage(){
   const t=translations[language]; document.documentElement.lang=t.lang; languageToggle.textContent=t.toggle; languageToggle.setAttribute("aria-label",t.toggleLabel);
   document.querySelector("#nav a:nth-child(1)").textContent=t.nav[0];document.querySelector("#nav a:nth-child(2)").textContent=t.nav[1];document.querySelector("#nav a:nth-child(3)").textContent=t.nav[2];document.querySelector("#nav a:nth-child(4)").textContent=t.nav[3];
-  document.querySelector(".hero .eyebrow").innerHTML=`<span class="pulse"></span> ${t.heroEyebrow}`;document.querySelector(".hero h1").innerHTML=t.heroTitle;document.querySelector(".hero-copy>p").textContent=t.heroIntro;document.querySelector(".button").innerHTML=`${t.explore.replace(" ↗","")} <span>↗</span>`;document.querySelector(".quiet-link").textContent=t.methodLink;document.querySelectorAll(".hero-foot span").forEach((el,i)=>el.textContent=t.heroFoot[i]);document.querySelectorAll(".visual-top span").forEach((el,i)=>el.textContent=t.visualTop[i]);document.querySelectorAll(".visual-bottom span").forEach((el,i)=>el.textContent=t.visualBottom[i]);document.querySelector(".ticker div").innerHTML=t.ticker;document.querySelectorAll(".stats span").forEach((el,i)=>el.textContent=t.stats[i]);
+  document.querySelector(".hero .eyebrow").innerHTML=`<span class="pulse"></span> ${t.heroEyebrow}`;document.querySelector(".hero h1").innerHTML=t.heroTitle;document.querySelector(".hero-copy>p").textContent=t.heroIntro;document.querySelector(".button").innerHTML=`${t.explore.replace(" ↗","")} <span>↗</span>`;document.querySelector(".quiet-link").textContent=t.methodLink;document.querySelectorAll(".hero-foot span").forEach((el,i)=>el.textContent=t.heroFoot[i]);document.querySelectorAll(".visual-top span").forEach((el,i)=>el.textContent=t.visualTop[i]);document.querySelectorAll(".visual-bottom span").forEach((el,i)=>el.textContent=t.visualBottom[i]);document.querySelector(".ticker div").innerHTML=t.ticker;document.querySelectorAll(".stats span").forEach((el,i)=>el.textContent=t.stats[i]);renderHeroGallery();
   document.querySelector(".archive .eyebrow").textContent=t.archiveEyebrow;document.querySelector(".archive h2").innerHTML=t.archiveTitle;document.querySelector(".section-head>p").textContent=t.archiveIntro;search.placeholder=t.placeholder;filters.querySelectorAll("button").forEach((el,i)=>el.textContent=t.filters[i]);document.querySelector(".archive-meta span:last-child").textContent=t.meta;empty.textContent=t.noResults;
   document.querySelector(".timeline-intro .eyebrow").textContent=t.timelineEyebrow;document.querySelector(".timeline h2").innerHTML=t.timelineTitle;document.querySelector(".timeline-intro p").textContent=t.timelineIntro;document.querySelectorAll(".timeline-items article b").forEach((el,i)=>el.textContent=t.timeline[i*2]);document.querySelectorAll(".timeline-items article small").forEach((el,i)=>el.textContent=t.timeline[i*2+1]);document.querySelector(".method-label").textContent=t.methodLabel;document.querySelector(".method h2").innerHTML=t.methodTitle;document.querySelector(".method-main>p").textContent=t.methodIntro;document.querySelectorAll(".principles b").forEach((el,i)=>el.textContent=t.principles[i*2]);document.querySelectorAll(".principles small").forEach((el,i)=>el.textContent=t.principles[i*2+1]);document.querySelector("footer>span:nth-of-type(1)").textContent=t.footer[0];document.querySelector("footer>span:nth-of-type(2)").textContent=t.footer[1];
   active="Tutti";filters.querySelectorAll("button").forEach((el,i)=>el.classList.toggle("active",i===0));render();
 }
 languageToggle.addEventListener("click",()=>{language=language==="it"?"en":"it";applyLanguage()});
+renderHeroGallery();
 render();
 
 const aiLauncher=document.getElementById("aiLauncher"),aiPanel=document.getElementById("aiPanel"),aiClose=document.getElementById("aiClose"),aiForm=document.getElementById("aiForm"),aiInput=document.getElementById("aiInput"),aiMessages=document.getElementById("aiMessages"),aiSuggestions=document.getElementById("aiSuggestions");
